@@ -8,10 +8,13 @@ mod gates;
 mod simulation;
 mod simulators;
 
-pub(self) use {
-	sim_info::Info, simulation::Circuit, simulation::CircuitSchema, simulation::Comp,
-	simulation::Simulation,
-};
+pub(self) use {simulation::Circuit, simulation::CircuitSchema, simulation::Comp};
+
+pub(crate) use {sim_info::Info, simulation::Simulation};
+
+pub(crate) use simulation::Circuit as LogicCircuit;
+pub(crate) use simulation::CircuitSchema as LogicCircuitSchema;
+pub(crate) use simulation::Comp as LogicComp;
 
 #[derive(Debug, PartialEq, Default, Clone, Copy)]
 pub enum SimCommand {

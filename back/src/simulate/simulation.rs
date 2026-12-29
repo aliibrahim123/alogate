@@ -5,16 +5,19 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use crate::simulate::{
-	Info, SimCommand,
-	sim_info::Status,
-	simulators::{self, dispatch_simulator},
+use crate::{
+	simulate::{
+		Info, SimCommand,
+		sim_info::Status,
+		simulators::{self, dispatch_simulator},
+	},
+	utils::SliceExt,
 };
 
 #[derive(Debug)]
 pub struct Comp {
-	pub type_id: u16,
 	pub data: u64,
+	pub type_id: u16,
 	pub inputs: u8,
 	pub outputs: u8,
 	pub regs: u16,
@@ -154,8 +157,8 @@ impl Simulation {
 		false
 	}
 	pub fn simulate(&self, circuit_id: usize) {
-		let circuit = &mut self.circuit_instances[circuit_id].borrow_mut();
-		let schema = &self.schemas[circuit.schema_id as usize];
+		let circuit = &mut self.circuit_instances.get_opti(circuit_id).borrow_mut();
+		let schema = &self.schemas.get_opti(circuit.schema_id as usize);
 
 		let (mut data_ind, mut reg_ind, mut io_ind) = (0usize, 0usize, 0usize);
 
@@ -164,10 +167,10 @@ impl Simulation {
 			dispatch_simulator(comp.type_id,
 			simulators::Ctx {
 				sim: self, circuit, comp_data: comp.data, reg_offset: reg_ind,
-				inputs: &schema.connections[io_ind..comp.inputs as usize + io_ind],
+				inputs: &schema.connections.get_opti(io_ind..comp.inputs as usize + io_ind),
 				outputs: &schema.connections
-					[io_ind..(comp.outputs + comp.inputs) as usize + io_ind],
-				add_data: &schema.comp_data[data_ind..comp.add_data as usize + data_ind],
+					.get_opti(io_ind..(comp.outputs + comp.inputs) as usize + io_ind),
+				add_data: &schema.comp_data.get_opti(data_ind..comp.add_data as usize + data_ind),
 			});
 
 			data_ind += comp.add_data as usize;

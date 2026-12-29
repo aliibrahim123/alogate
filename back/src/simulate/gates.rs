@@ -1,20 +1,25 @@
-use crate::simulate::{Circuit, Comp, Simulation, simulators::Ctx};
+use std::hint::assert_unchecked;
+
+use crate::{
+	simulate::{Circuit, Comp, Simulation, simulators::Ctx},
+	utils::SliceExt,
+};
 
 #[inline(always)]
 pub fn not(mut ctx: Ctx) {
 	let (_, wires, inputs, outputs) = ctx.prelude();
-	wires[outputs[0]] = !wires[inputs[0]];
+	wires.set_opti(*outputs.get_opti(0), !wires.get_opti(*inputs.get_opti(0)));
 }
 
 #[inline(always)]
 fn logic_gate(mut ctx: Ctx, op: impl Fn(u64, u64) -> u64) {
 	let (_, wires, inputs, outputs) = ctx.prelude();
-	assert!(inputs.len() <= 8 && inputs.len() >= 2);
-	let mut res = wires[inputs[0]];
-	for i in &inputs[1..] {
-		res = op(res, wires[*i]);
+	unsafe { assert_unchecked(inputs.len() <= 8 && inputs.len() >= 2) };
+	let mut res = *wires.get_opti(inputs[0]);
+	for i in inputs.get_opti(1..) {
+		res = op(res, *wires.get_opti(*i));
 	}
-	wires[outputs[0]] = res;
+	wires.set_opti(*outputs.get_opti(0), res);
 }
 
 #[inline(always)]

@@ -1,6 +1,7 @@
 use tauri::command;
 
 pub mod loader;
+pub mod schema;
 pub mod simulate;
 pub mod utils;
 
